@@ -1,0 +1,17 @@
+[package]
+name = "rivet"
+version = "0.1.0"
+dcr-version = "0.9.5"
+type = "none"
+description = ""
+author = "Desvor"
+license = "MIT"
+
+[build]
+language = "c"
+standard = "c23"
+compiler = "clang"
+kind = "bin"
+cflags = ["-Iinclude", "-Wall", "-Wextra"]
+
+[dependencies]
