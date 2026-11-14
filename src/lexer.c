@@ -46,8 +46,11 @@ token_t lexer_next_token(lexer_t *lexer)
                     state = LEXER_STATE_INT;
                     lexer->buf[i++] = c;
                     c = nextc();
-                } else {
+                } else
+                if (!c) {
                     return (token_t){ .type = TOK_NULL };
+                } else {
+                    c = nextc();
                 }
             break;
 
