@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <common.h>
 
 constexpr size_t LEXER_MAX_SYMBOL_SIZE = 256;
 
@@ -19,12 +20,14 @@ typedef struct {
 } token_t;
 
 typedef struct {
-    const char *text;
-    size_t      pos;
-    char        buf[LEXER_MAX_SYMBOL_SIZE];
+    compiler_context_t *ctx;
+    const char         *text;
+    size_t              pos;
+    size_t              chpos;
+    size_t              line;
 } lexer_t;
 
-void lexer_init(lexer_t *lexer, const char *_text);
+void lexer_init(lexer_t *lexer, compiler_context_t *ctx, const char *_text);
 
 void lexer_deinit(lexer_t *lexer);
 

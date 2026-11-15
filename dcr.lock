@@ -1,4 +1,11 @@
 [[package]]
 name = "rivet"
 version = "0.1.0"
+dependencies = ["Simple-C-Types"]
+
+[[package]]
+name = "Simple-C-Types"
+version = "3.9.0"
+source = "path+D:\\Users\\Sailor\\Documents\\pack\\dev\\rivet\\../simple-types"
+checksum = ""
 

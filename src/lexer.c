@@ -1,8 +1,9 @@
 #include <lexer.h>
 #include <ctype.h>
 
-void lexer_init(lexer_t *lexer, const char *_text)
+void lexer_init(lexer_t *lexer, compiler_context_t *ctx, const char *_text)
 {
+    lexer->ctx = ctx;
     lexer->text = _text;
     lexer->pos = 0;
 }
@@ -12,95 +13,71 @@ void lexer_deinit(lexer_t *lexer)
     (void)lexer;
 }
 
-typedef enum {
-    LEXER_STATE_START,
-    LEXER_STATE_IDENT,
-    LEXER_STATE_INT,
-    LEXER_STATE_FLOAT,
-} state_t;
+inline char peek(lexer_t *lexer)
+{
+    return lexer->text[lexer->pos];
+}
 
-#define getc()  lexer->text[lexer->pos]
-#define nextc() lexer->text[++lexer->pos]
+inline char next(lexer_t *lexer)
+{
+    return lexer->text[++lexer->pos];
+}
+
+#define error(T) push_error(lexer->ctx, T, lexer->line, lexer->chpos);
+
+void read_digit_to_buf(lexer_t *lexer, char *c, char buf[LEXER_MAX_SYMBOL_SIZE], size_t *i)
+{
+    while (isdigit(*c) || *c == '_') {
+        if (*i > LEXER_MAX_SYMBOL_SIZE) {
+            error(ERROR_TOO_LONG_SYMBOL);
+            while (isdigit(*c) || *c == '_') *c = next(lexer);
+            break;
+        }
+        buf[(*i)++] = *c;
+        *c = next(lexer);
+    }
+}
 
 token_t lexer_next_token(lexer_t *lexer)
 {
-    state_t state = LEXER_STATE_START;
-
-    char c = getc();
+    char c = peek(lexer);
     if (!c) {
         return (token_t){ .type = TOK_NULL };
     }
-
     token_t tok;
-    
-    size_t i = 0;
-    for (;;) {
-        switch (state) {
-            case LEXER_STATE_START:
-                if (isalpha(c) || c == '_') {
-                    state = LEXER_STATE_IDENT;
-                    lexer->buf[i++] = c;
-                    c = nextc();
-                } else
-                if (isdigit(c)) {
-                    state = LEXER_STATE_INT;
-                    lexer->buf[i++] = c;
-                    c = nextc();
-                } else
-                if (!c) {
-                    return (token_t){ .type = TOK_NULL };
-                } else {
-                    c = nextc();
+    char buf[LEXER_MAX_SYMBOL_SIZE];
+    while (c) {
+        if (isalpha(c) || c == '_') {
+            size_t i = 0;
+            while (isalnum(c) || c == '_') {
+                if (i > LEXER_MAX_SYMBOL_SIZE) {
+                    error(ERROR_TOO_LONG_SYMBOL);
+                    while (isalnum(c) || c == '_') c = next(lexer);
+                    break;
                 }
-            break;
-
-            case LEXER_STATE_IDENT:
-                if (isalnum(c) || c == '_') {
-                    if (i > LEXER_MAX_SYMBOL_SIZE) {
-                        return (token_t){ .type = TOK_NULL };
-                    }
-                    lexer->buf[i++] = c;
-                    c = nextc();
-                } else {
-                    lexer->buf[i] = 0;
-                    tok.type = TOK_IDENT;
-                    snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", lexer->buf);
-                    return tok;
-                }
-            break;
-
-            case LEXER_STATE_INT:
-                if (isdigit(c) || c == '_' || c == '.') {
-                    if (i > LEXER_MAX_SYMBOL_SIZE) {
-                        return (token_t){ .type = TOK_NULL };
-                    }
-                    lexer->buf[i++] = c;
-                    if (c == '.') {
-                        state = LEXER_STATE_FLOAT;
-                    }
-                    c = nextc();
-                } else {
-                    lexer->buf[i] = 0;
-                    tok.type = TOK_INT;
-                    snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", lexer->buf);
-                    return tok;
-                }
-            break;
-
-            case LEXER_STATE_FLOAT:
-                if (isdigit(c) || c == '_') {
-                    if (i > LEXER_MAX_SYMBOL_SIZE) {
-                        return (token_t){ .type = TOK_NULL };
-                    }
-                    lexer->buf[i++] = c;
-                    c = nextc();
-                } else {
-                    lexer->buf[i] = 0;
-                    tok.type = TOK_FLOAT;
-                    snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", lexer->buf);
-                    return tok;
-                }
-            break;
-        };
+                buf[i++] = c;
+                c = next(lexer);
+            }
+            buf[i] = 0;
+            tok.type = TOK_IDENT;
+            snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", buf);
+            return tok;
+        }
+        if (isdigit(c)) {
+            size_t i = 0;
+            token_type_t tok_type = TOK_INT;
+            read_digit_to_buf(lexer, &c, buf, &i);
+            if (c == '.') {
+                buf[i++] = c;
+                c = next(lexer);
+                read_digit_to_buf(lexer, &c, buf, &i);
+                tok_type = TOK_FLOAT;
+            }
+            buf[i] = 0;
+            tok.type = tok_type;
+            snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", buf);
+            return tok;
+        }
+        c = next(lexer);
     }
 }

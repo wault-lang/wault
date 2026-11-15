@@ -15,3 +15,5 @@ kind = "bin"
 cflags = ["-Iinclude", "-Wall", "-Wextra"]
 
 [dependencies]
+# Simple-C-Types = { git = "https://github.com/desvor58/Simple-C-Types", branch = "main" }
+Simple-C-Types = { path = "../simple-types" }
