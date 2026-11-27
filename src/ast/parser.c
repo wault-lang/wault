@@ -50,7 +50,7 @@ ast_node_t *expr_statement(parser_t *parser)
         error(ERROR_EXPECTED_SEMICOLON, parser->cur_tok.line, parser->cur_tok.chpos);
     }
     parser_advance(parser);
-    return res;
+    return make_node_stmt_expr(&parser->arena, res);
 }
 
 ast_node_t *expr(parser_t *parser)

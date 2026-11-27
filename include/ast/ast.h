@@ -7,13 +7,18 @@
 
 typedef enum {
     AST_NODE_NULL,
+
     AST_NODE_MODULE,
+
     AST_NODE_LIT_INT,
     AST_NODE_LIT_FLOAT,
+
     AST_NODE_OP_ADD,
     AST_NODE_OP_SUB,
     AST_NODE_OP_MUL,
     AST_NODE_OP_DIV,
+
+    AST_NODE_STMT_EXPR,
 } ast_node_type_t;
 
 typedef struct _ast_node ast_node_t;
@@ -23,6 +28,12 @@ typedef struct {
 } ast_node_module_t;
 [[nodiscard]] ATTRIBUTE_MALLOC
 ast_node_t *make_node_module(sct_arena_t *arena, sct_arena_list_t/* ast_node* */ children);
+
+typedef struct {
+    ast_node_t *expr;
+} ast_node_stmt_expr_t;
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_stmt_expr(sct_arena_t *arena, ast_node_t *expr);
 
 typedef struct {
     ptrdiff_t val;
@@ -57,11 +68,15 @@ typedef struct _ast_node {
     ast_node_type_t type;
     union {
         ast_node_module_t    module;
+
         ast_node_lit_int_t   lit_int;
         ast_node_lit_float_t lit_float;
+
         ast_node_op_add_t    op_add;
         ast_node_op_sub_t    op_sub;
         ast_node_op_mul_t    op_mul;
         ast_node_op_div_t    op_div;
+
+        ast_node_stmt_expr_t stmt_expr;
     };
 } ast_node_t;

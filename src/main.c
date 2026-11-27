@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <lexer.h>
 #include <ast/parser.h>
-
 #include <stdio.h>
 #include <ast/ast.h>
+#include <codegen/codegen.h>
 
 static void print_indent(int indent)
 {
@@ -30,12 +30,17 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
             printf("MODULE (%zu):\n", node->module.children.size);
             size_t i = 0;
             sct_arena_foreach(&node->module.children) {
-                ast_node_t *child = sct_arena_get_val(cur_pair, ast_node_t *);
+                ast_node_t *child = sct_arena_get_val(cur_pair, ast_node_t*);
                 print_indent(indent);
                 printf(" %llu:\n", i);
                 print_ast_recursive(child, indent + 1);
                 i++;
             }
+            break;
+
+        case AST_NODE_STMT_EXPR:
+            printf("STMT EXPR:\n");
+            print_ast_recursive(node->stmt_expr.expr, indent + 1);
             break;
 
         case AST_NODE_LIT_INT:
@@ -114,7 +119,7 @@ int main()
     compiler_context_init(&ctx);
 
     lexer_t lexer;
-    lexer_init(&lexer, &ctx, "4 - 5 * 4; 4;");
+    lexer_init(&lexer, &ctx, "4 + 5;");
 
     parser_t parser;
     parser_init(&parser, &ctx, &lexer);
@@ -128,8 +133,12 @@ int main()
 
     print_ast(ast_root);
 
-    parser_deinit(&parser);
+    codegen_t codegen;
+    codegen_init(&codegen, ast_root);
+    codegen_gen(&codegen);
+    codegen_deinit(&codegen);
 
+    parser_deinit(&parser);
     lexer_deinit(&lexer);
     compiler_context_deinit(&ctx);
 }

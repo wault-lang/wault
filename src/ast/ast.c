@@ -16,6 +16,21 @@ ast_node_t *make_node_module(sct_arena_t *arena, sct_arena_list_t children)
 }
 
 [[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_stmt_expr(sct_arena_t *arena, ast_node_t *expr)
+{
+    return memcpy(
+        sct_arena_alloc(arena, sizeof(ast_node_t)),
+        &(ast_node_t){
+            .type = AST_NODE_STMT_EXPR,
+            .stmt_expr = (ast_node_stmt_expr_t){
+                .expr = expr
+            }
+        },
+        sizeof(ast_node_t)
+    );
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
 ast_node_t *make_node_lit_int(sct_arena_t *arena, ptrdiff_t val)
 {
     return memcpy(

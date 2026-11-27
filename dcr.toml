@@ -12,7 +12,7 @@ language = "c"
 standard = "c23"
 compiler = "clang"
 kind = "bin"
-cflags = ["-Iinclude", "-Wall", "-Wextra"]
+cflags = ["-Iinclude", "-Wall", "-Wextra", "-Wno-deprecated-declarations"]
 
 [dependencies]
 # Simple-C-Types = { git = "https://github.com/desvor58/Simple-C-Types", branch = "main" }

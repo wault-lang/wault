@@ -4,6 +4,8 @@
 #include <ast/parser.h>
 #include <SCT/string.h>
 
+constexpr size_t CODEGEN_MAX_SYMBOL_SIZE = LEXER_MAX_SYMBOL_SIZE + 2;
+
 typedef struct {
     sct_arena_t  arena;
     ast_node_t  *ast_root;
