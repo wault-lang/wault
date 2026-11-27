@@ -11,13 +11,36 @@ typedef enum {
     TOK_NULL = 0,
     TOK_IDENT,
     TOK_INT,
+
     TOK_FLOAT,
+    TOK_PLUS,
+    TOK_MINUS,
+    TOK_STAR,
+    TOK_SLASH,
+
+    TOK_LPAREN,    // (
+    TOK_RPAREN,    // )
+    TOK_LBRACKET,  // [
+    TOK_RBRACKET,  // ]
+    TOK_LBRACE,    // {
+    TOK_RBRACE,    // }
+
+    TOK_SEMICOLON, // ;
 } token_type_t;
+
+extern char *tok_type_name[];
 
 typedef struct {
     token_type_t type;
     char         val[LEXER_MAX_SYMBOL_SIZE];
+    size_t       line;
+    size_t       chpos;
 } token_t;
+
+inline void print_token(token_t tok)
+{
+    printf("type: %s, val: %s, line: %lld, chpos: %lld\n", tok_type_name[tok.type], tok.val, tok.line, tok.chpos);
+}
 
 typedef struct {
     compiler_context_t *ctx;

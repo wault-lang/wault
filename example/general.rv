@@ -1,0 +1,73 @@
+module main;
+
+void alloc_string(u8 *[]s)
+{
+    *s = &alloc<u32[]>("Not Hello, world");
+}
+
+contract initable<S> {
+    void init(S *self);
+}
+
+contract deinitable<S> {
+    void deinit(S *self);
+}
+
+struct my_struct {
+    char []name;
+    u32    age;
+
+    void init(my_struct *self);
+    void deinit(my_struct *self);
+}
+
+void my_struct.init(my_struct *self)
+{
+    self.name = alloc<char[]>("");
+    self.age = 1;
+}
+
+void my_struct.deinit(my_struct *self)
+{
+    free(self.name);  // also you can use arena, your own allocators or optionaly GC
+}
+
+
+// initable and deinitable contracts checks at the comptime, no run-time overhead
+// abstract callings replace to real function calling like my_struct__init(x)
+void spec_function<initable deinitable T>(T *x)
+{
+    x.init();
+    x.deinit();
+}
+
+u32 main()
+{
+    u32 my_int = 54;
+    u32 *my_ptr_to_int = &my_int;
+
+    *my_ptr_to_int = 23;  // my_int = 23
+
+    u32 [3]my_array = { 1, 2, 3 };
+    my_array[1] = 4;  // { 1, 4, 3 }
+    u32 []my_slice = { 5, 6, 7 };
+    my_array[my_slice.len - 1] = 0;  // { 1, 4, 0 }
+    u32 []part_of_array = my_array[0:2];  // { 1, 4 }
+
+    u8 []str = "Hello, world";
+    alloc_string(&str);
+
+    for (char *c in str) {
+        if (*c == 'w') {
+            *c = 'v';
+        }
+    }
+
+    my_struct S;
+    spec_function(&S);
+
+    S = .{
+        .age = 5;
+    };
+    S.deinit();  // free(0)
+}

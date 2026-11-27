@@ -4,23 +4,35 @@
 #include <SCT/vector.h>
 
 #if defined(__GNUC__) || defined(__clang__)
-# define ATTRIBUTE_CONST __attribute__((const))
-# define likely(x)       __builtin_expect(!!(x), 1)
-# define unlikely(x)     __builtin_expect(!!(x), 0)
+# define ATTRIBUTE_CONST     __attribute__((const))
+# define ATTRIBUTE_MALLOC    __attribute__((malloc, returns_nonnull))
+# define likely(x)           __builtin_expect(!!(x), 1)
+# define unlikely(x)         __builtin_expect(!!(x), 0)
 #elif defined(_MSC_VER)
-# define ATTRIBUTE_CONST __declspec(noalias)
-# define likely(x)       (x)
-# define unlikely(x)     (x)
+# define ATTRIBUTE_CONST     __declspec(noalias)
+# define ATTRIBUTE_MALLOC    __declspec(restrict)
+# define likely(x)           (x)
+# define unlikely(x)         (x)
 #else
 # define ATTRIBUTE_CONST
-# define likely(x)       (x)
-# define unlikely(x)     (x)
+# define ATTRIBUTE_MALLOC
+# define likely(x)           (x)
+# define unlikely(x)         (x)
 #endif
 
+#define ensure(V) do {  \
+    if (!(V)) return 0;  \
+} while (0)
 
 typedef enum {
     ERROR_WRONG_CHAR,
     ERROR_TOO_LONG_SYMBOL,
+    ERROR_UNEXPECTED_END_OF_EXPRESSION,
+    ERROR_EXPECTED_RPARENT,
+    ERROR_WRONG_INT,
+    ERROR_WRONG_FLOAT,
+    ERROR_UNEXPECTED_TOKEN,
+    ERROR_EXPECTED_SEMICOLON,
 } error_type_t;
 
 typedef struct {

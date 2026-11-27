@@ -1,0 +1,83 @@
+#include <ast/ast.h>
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_module(sct_arena_t *arena, sct_arena_list_t children)
+{
+    return memcpy(
+        sct_arena_alloc(arena, sizeof(ast_node_t)),
+        &(ast_node_t){
+            .type = AST_NODE_MODULE,
+            .module = (ast_node_module_t){
+                .children = children
+            }
+        },
+        sizeof(ast_node_t)
+    );
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_lit_int(sct_arena_t *arena, ptrdiff_t val)
+{
+    return memcpy(
+        sct_arena_alloc(arena, sizeof(ast_node_t)),
+        &(ast_node_t){
+            .type = AST_NODE_LIT_INT,
+            .lit_int = (ast_node_lit_int_t){
+                .val = val
+            }
+        },
+        sizeof(ast_node_t)
+    );
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_lit_float(sct_arena_t *arena, double val)
+{
+    return memcpy(
+        sct_arena_alloc(arena, sizeof(ast_node_t)),
+        &(ast_node_t){
+            .type = AST_NODE_LIT_FLOAT,
+            .lit_float = (ast_node_lit_float_t){
+                .val = val
+            }
+        },
+        sizeof(ast_node_t)
+    );
+}
+
+#define MAKE_NODE_BOP(Tn, Tp)  \
+    return memcpy(  \
+        sct_arena_alloc(arena, sizeof(ast_node_t)),  \
+        &(ast_node_t){  \
+            .type = Tn,  \
+            .op_##Tp = (ast_node_op_##Tp##_t){  \
+                .left = left,  \
+                .right = right,  \
+            }  \
+        },  \
+        sizeof(ast_node_t)  \
+    )
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_op_add(sct_arena_t *arena, ast_node_t *left, ast_node_t *right)
+{
+    MAKE_NODE_BOP(AST_NODE_OP_ADD, add);
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_op_sub(sct_arena_t *arena, ast_node_t *left, ast_node_t *right)
+{
+    MAKE_NODE_BOP(AST_NODE_OP_SUB, sub);
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_op_mul(sct_arena_t *arena, ast_node_t *left, ast_node_t *right)
+{
+    MAKE_NODE_BOP(AST_NODE_OP_MUL, mul);
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_op_div(sct_arena_t *arena, ast_node_t *left, ast_node_t *right)
+{
+    MAKE_NODE_BOP(AST_NODE_OP_DIV, div);
+}

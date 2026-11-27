@@ -1,0 +1,20 @@
+#pragma once
+
+#include <common.h>
+#include <ast/parser.h>
+#include <SCT/string.h>
+
+typedef struct {
+    sct_arena_t  arena;
+    ast_node_t  *ast_root;
+    sct_string_t qbe_globals;
+    sct_string_t qbe_code;
+    size_t       glob_id;
+    size_t       tmp_id;
+} codegen_t;
+
+void codegen_init(codegen_t *cg, ast_node_t *ast_root);
+
+void codegen_deinit(codegen_t *cg);
+
+void codegen_gen(codegen_t *cg);
