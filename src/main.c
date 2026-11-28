@@ -119,7 +119,7 @@ int main()
     compiler_context_init(&ctx);
 
     lexer_t lexer;
-    lexer_init(&lexer, &ctx, "4 + 5;");
+    lexer_init(&lexer, &ctx, "4 + 5 * 2;");
 
     parser_t parser;
     parser_init(&parser, &ctx, &lexer);
@@ -129,6 +129,9 @@ int main()
     for (size_t i = 0; i < ctx.errors.size; i++) {
         error_t *err = sct_vector_get(&ctx.errors, i);
         printf("error: %s:%llu:%llu %s\n", "file.ext", err->line, err->chpos, error_text_tbl[err->type]);
+    }
+    if (ctx.errors.size) {
+        return 1;
     }
 
     print_ast(ast_root);

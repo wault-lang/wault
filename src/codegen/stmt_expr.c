@@ -5,6 +5,26 @@
     if (unlikely(!(x))) return (expr_value_t){};  \
 } while (0)
 
+#define GEN_BOP(qbe_instr) \
+    _gen_bop(cg, node, "\t%%t%llu =w " qbe_instr " %s, %s\n")
+
+static inline expr_value_t _gen_bop(codegen_t *cg, ast_node_t *node, const char *fmt)
+{
+    expr_value_t left = gen_expr(cg, node->op_add.left);
+    expr_value_t right = gen_expr(cg, node->op_add.right);
+
+    char l_str[CODEGEN_MAX_SYMBOL_SIZE], r_str[CODEGEN_MAX_SYMBOL_SIZE];
+    format_val(left, l_str, sizeof(l_str));
+    format_val(right, r_str, sizeof(r_str));
+
+    sct_string_cat(&cg->qbe_code, fmt, cg->tmp_id, l_str, r_str);
+
+    return (expr_value_t){
+        .type = EXPR_VAL_TEMP,
+        .temp_id = cg->tmp_id++,
+    };
+}
+
 expr_value_t gen_expr(codegen_t *cg, ast_node_t *node)
 {
     ensure(node);
@@ -28,21 +48,10 @@ expr_value_t gen_expr(codegen_t *cg, ast_node_t *node)
             };
             break;
 
-        case AST_NODE_OP_ADD:
-            expr_value_t left = gen_expr(cg, node->op_add.left);
-            expr_value_t right = gen_expr(cg, node->op_add.right);
-
-            char l_str[CODEGEN_MAX_SYMBOL_SIZE], r_str[CODEGEN_MAX_SYMBOL_SIZE];
-            format_val(left, l_str, sizeof(l_str));
-            format_val(right, r_str, sizeof(r_str));
-
-            sct_string_cat(&cg->qbe_code, "\t%%t%llu =w add %s, %s\n", cg->tmp_id, l_str, r_str);
-
-            return (expr_value_t){
-                .type = EXPR_VAL_TEMP,
-                .temp_id = cg->tmp_id++,
-            };
-            break;
+        case AST_NODE_OP_ADD: return GEN_BOP("add"); break;
+        case AST_NODE_OP_SUB: return GEN_BOP("sub"); break;
+        case AST_NODE_OP_MUL: return GEN_BOP("mul"); break;
+        case AST_NODE_OP_DIV: return GEN_BOP("div"); break;
 
         default: return (expr_value_t){};
     }
