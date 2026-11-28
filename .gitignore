@@ -1,2 +1,8 @@
 target/
 .dcr/
+*.tmp
+*.ssa
+*.out
+*.exe
+*.s
+*.asm

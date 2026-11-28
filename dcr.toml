@@ -1,5 +1,5 @@
 [package]
-name = "rivet"
+name = "wault"
 version = "0.1.0"
 dcr-version = "0.9.5"
 type = "none"

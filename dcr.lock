@@ -1,5 +1,5 @@
 [[package]]
-name = "rivet"
+name = "wault"
 version = "0.1.0"
 dependencies = ["Simple-C-Types"]
 
