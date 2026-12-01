@@ -19,4 +19,4 @@ void codegen_init(codegen_t *cg, ast_node_t *ast_root);
 
 void codegen_deinit(codegen_t *cg);
 
-void codegen_gen(codegen_t *cg);
+void codegen_gen(codegen_t *cg, const char *tmp_file);

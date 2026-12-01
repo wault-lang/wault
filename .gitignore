@@ -6,3 +6,5 @@ target/
 *.exe
 *.s
 *.asm
+test.*
+*.test.*

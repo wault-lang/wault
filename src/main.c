@@ -1,9 +1,58 @@
 #include <stdio.h>
+#include <string.h>
+#include <malloc.h>
+
 #include <lexer.h>
 #include <ast/parser.h>
 #include <stdio.h>
 #include <ast/ast.h>
 #include <codegen/codegen.h>
+
+typedef struct {
+    char *infile;
+    char *outfile;
+} args_t;
+
+static void print_version(void)
+{
+    printf("waultc dev-0.0.0\n");
+}
+
+static void print_usage(void)
+{
+    print_version();
+    printf(
+        "dev: Desvor\n"
+        "usage:\n"
+        "    waultc [flags] <input file>\n"
+        "flags:\n"
+        "    --help (-h)           - put this menu\n"
+        "    --output (-o) <file>  - set output file (default: a.out)\n"
+        "    --version (-v)        - print version\n"
+    );
+}
+
+void args_parse(args_t *args, int argc, char **argv)
+{
+    *args = (args_t){0};
+    for (int i = 1; i < argc; i++) {
+        if (argv[i][0] == '-') {
+            if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
+                print_usage();
+                exit(0);
+            } else
+            if (!strcmp(argv[i], "-v") || !strcmp(argv[i], "--version")) {
+                print_version();
+                exit(0);
+            } else
+            if (!strcmp(argv[i], "-o") || !strcmp(argv[i], "--output")) {
+                args->outfile = argv[++i];
+            }
+        } else {
+            args->infile = argv[i];
+        }
+    }
+}
 
 static void print_indent(int indent)
 {
@@ -113,13 +162,37 @@ const char *error_text_tbl[] = {
     [ERROR_EXPECTED_SEMICOLON]           = "Expected semicolon ';'",
 };
 
-int main()
+int main(int argc, char **argv)
 {
+    args_t args;
+    args_parse(&args, argc, argv);
+    printf("in:%s\nout:%s\n", args.infile, args.outfile);
+
+    if (args.infile[0] == 0) {
+        puts("Error: Expected input file name");
+        print_usage();
+        return 1;
+    }
+
+    sct_string_t intext;
+    sct_string_init(&intext);
+
+    FILE *infile = fopen(args.infile, "r");
+    if (!infile) {
+        puts("Error: Cannot open input file");
+        return 1;
+    }
+    char c = 0;
+    while ((c = getc(infile)) != EOF) {
+        sct_string_push(&intext, c);
+    }
+    fclose(infile);
+
     compiler_context_t ctx;
     compiler_context_init(&ctx);
 
     lexer_t lexer;
-    lexer_init(&lexer, &ctx, "4 + 5 * 2;");
+    lexer_init(&lexer, &ctx, intext.cstr);
 
     parser_t parser;
     parser_init(&parser, &ctx, &lexer);
@@ -128,7 +201,7 @@ int main()
 
     for (size_t i = 0; i < ctx.errors.size; i++) {
         error_t *err = sct_vector_get(&ctx.errors, i);
-        printf("error: %s:%llu:%llu %s\n", "file.ext", err->line, err->chpos, error_text_tbl[err->type]);
+        printf("error: %s:%llu:%llu %s\n", args.infile, err->line, err->chpos, error_text_tbl[err->type]);
     }
     if (ctx.errors.size) {
         return 1;
@@ -138,7 +211,10 @@ int main()
 
     codegen_t codegen;
     codegen_init(&codegen, ast_root);
-    codegen_gen(&codegen);
+    char *tmp_file_name = alloca(strlen(args.outfile) + 4);
+    strcpy(tmp_file_name, args.outfile);
+    strcat(tmp_file_name, ".tmp");
+    codegen_gen(&codegen, tmp_file_name);
     codegen_deinit(&codegen);
 
     parser_deinit(&parser);
