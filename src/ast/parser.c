@@ -32,7 +32,7 @@ ast_node_t *parser_parse(parser_t *parser)
     sct_arena_list_t module_children;
     sct_arena_list_init(&module_children, &parser->arena, sizeof(ast_node_t*));
     
-    while (parser->cur_tok.type) {
+    while (parser->cur_tok.kind) {
         ast_node_t *expr_node = expr_statement(parser);
         ensure(expr_node);
         sct_arena_list_push(&module_children, &expr_node);
@@ -46,7 +46,7 @@ ast_node_t *expr_statement(parser_t *parser)
 {
     ast_node_t *res = expr(parser);
     ensure(res);
-    if (parser->cur_tok.type != TOK_SEMICOLON) {
+    if (parser->cur_tok.kind != TOK_SEMICOLON) {
         error(ERROR_EXPECTED_SEMICOLON, parser->cur_tok.line, parser->cur_tok.chpos);
     }
     parser_advance(parser);
@@ -58,8 +58,8 @@ ast_node_t *expr(parser_t *parser)
     ast_node_t *result = term(parser);
     ensure(result);
 
-    while (parser->cur_tok.type == TOK_PLUS || parser->cur_tok.type == TOK_MINUS) {
-        token_type_t op = parser->cur_tok.type;
+    while (parser->cur_tok.kind == TOK_PLUS || parser->cur_tok.kind == TOK_MINUS) {
+        token_kind_t op = parser->cur_tok.kind;
         parser_advance(parser);
 
         ast_node_t *right = term(parser);
@@ -70,7 +70,7 @@ ast_node_t *expr(parser_t *parser)
             result = make_node_op_sub(&parser->arena, result, right);
         }
     }
-    return result;
+    return make_node_expr(&parser->arena, result);
 }
 
 ast_node_t *term(parser_t *parser)
@@ -78,8 +78,8 @@ ast_node_t *term(parser_t *parser)
     ast_node_t *result = factor(parser);
     ensure(result);
 
-    while (parser->cur_tok.type == TOK_STAR || parser->cur_tok.type == TOK_SLASH) {
-        token_type_t op = parser->cur_tok.type;
+    while (parser->cur_tok.kind == TOK_STAR || parser->cur_tok.kind == TOK_SLASH) {
+        token_kind_t op = parser->cur_tok.kind;
         parser_advance(parser);
 
         ast_node_t *right = factor(parser);
@@ -96,22 +96,22 @@ ast_node_t *term(parser_t *parser)
 ast_node_t *factor(parser_t *parser)
 {
     token_t tok = parser->cur_tok;
-    if (tok.type == TOK_NULL) {
+    if (tok.kind == TOK_NULL) {
         error(ERROR_UNEXPECTED_END_OF_EXPRESSION, tok.line, tok.chpos);
     }
 
-    if (tok.type == TOK_LPAREN) {
+    if (tok.kind == TOK_LPAREN) {
         parser_advance(parser);
         ast_node_t *expr_node = expr(parser);
         ensure(expr_node);
-        if (parser->cur_tok.type != TOK_RPAREN) {
+        if (parser->cur_tok.kind != TOK_RPAREN) {
             error(ERROR_EXPECTED_RPARENT, parser->cur_tok.line, parser->cur_tok.chpos);
         }
         parser_advance(parser);
         return expr_node;
     }
 
-    if (tok.type == TOK_INT) {
+    if (tok.kind == TOK_INT) {
         char *endptr;
         errno = 0;
         intmax_t val = strtoimax(tok.val, &endptr, 10);
@@ -122,7 +122,7 @@ ast_node_t *factor(parser_t *parser)
         return make_node_lit_int(&parser->arena, val);
     }
 
-    if (tok.type == TOK_FLOAT) {
+    if (tok.kind == TOK_FLOAT) {
         char *endptr;
         errno = 0;
         double val = strtod(tok.val, &endptr);

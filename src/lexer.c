@@ -58,7 +58,7 @@ void read_digit_to_buf(lexer_t *lexer, char *c, char buf[LEXER_MAX_SYMBOL_SIZE],
 #define lex_single_char_tok(C, T) do { \
     if (c == C) { \
         next(lexer); \
-        return (token_t){ .type = T }; \
+        return (token_t){ .kind = T }; \
     } \
 } while (0)
 
@@ -66,7 +66,7 @@ token_t lexer_next_token(lexer_t *lexer)
 {
     char c = peek(lexer);
     if (!c) {
-        return (token_t){ .type = TOK_NULL };
+        return (token_t){ .kind = TOK_NULL };
     }
     token_t tok;
     char buf[LEXER_MAX_SYMBOL_SIZE];
@@ -83,22 +83,22 @@ token_t lexer_next_token(lexer_t *lexer)
                 c = next(lexer);
             }
             buf[i] = 0;
-            tok.type = TOK_IDENT;
+            tok.kind = TOK_IDENT;
             snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", buf);
             return tok;
         }
         if (isdigit(c)) {
             size_t i = 0;
-            token_type_t tok_type = TOK_INT;
+            token_kind_t tok_kind = TOK_INT;
             read_digit_to_buf(lexer, &c, buf, &i);
             if (c == '.') {
                 buf[i++] = c;
                 c = next(lexer);
                 read_digit_to_buf(lexer, &c, buf, &i);
-                tok_type = TOK_FLOAT;
+                tok_kind = TOK_FLOAT;
             }
             buf[i] = 0;
-            tok.type = tok_type;
+            tok.kind = tok_kind;
             snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", buf);
             return tok;
         }
@@ -106,6 +106,7 @@ token_t lexer_next_token(lexer_t *lexer)
         lex_single_char_tok('-', TOK_MINUS);
         lex_single_char_tok('*', TOK_STAR);
         lex_single_char_tok('/', TOK_SLASH);
+        lex_single_char_tok('=', TOK_EQ);
         lex_single_char_tok('(', TOK_LPAREN);
         lex_single_char_tok(')', TOK_RPAREN);
         lex_single_char_tok('[', TOK_LBRACKET);

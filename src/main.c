@@ -35,6 +35,7 @@ static void print_usage(void)
 void args_parse(args_t *args, int argc, char **argv)
 {
     *args = (args_t){0};
+    args->outfile = "a";
     for (int i = 1; i < argc; i++) {
         if (argv[i][0] == '-') {
             if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
@@ -70,7 +71,7 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
         return;
     }
 
-    switch (node->type) {
+    switch (node->kind) {
         case AST_NODE_NULL:
             printf("NULL\n");
             break;
@@ -87,9 +88,14 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
             }
             break;
 
+        case AST_NODE_EXPR:
+            printf("EXPR:\n");
+            print_ast_recursive(node->expr.expr, indent + 1);
+            break;
+
         case AST_NODE_STMT_EXPR:
             printf("STMT EXPR:\n");
-            print_ast_recursive(node->stmt_expr.expr, indent + 1);
+            print_ast_recursive((ast_node_t*)node->stmt_expr.expr, indent + 1);
             break;
 
         case AST_NODE_LIT_INT:
@@ -141,7 +147,7 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
             break;
 
         default:
-            printf("UNKNOWN_NODE (%d)\n", node->type);
+            printf("UNKNOWN_NODE (%d)\n", node->kind);
             break;
     }
 }
@@ -160,15 +166,15 @@ const char *error_text_tbl[] = {
     [ERROR_WRONG_FLOAT]                  = "Invalid floating-point literal",
     [ERROR_UNEXPECTED_TOKEN]             = "Unexpected token",
     [ERROR_EXPECTED_SEMICOLON]           = "Expected semicolon ';'",
+    [ERROR_UNEXPECTED_AST_NODE_ON_EXPR]  = "Unexpected ast node in expr",
 };
 
 int main(int argc, char **argv)
 {
     args_t args;
     args_parse(&args, argc, argv);
-    printf("in:%s\nout:%s\n", args.infile, args.outfile);
 
-    if (args.infile[0] == 0) {
+    if (!args.infile) {
         puts("Error: Expected input file name");
         print_usage();
         return 1;
@@ -210,11 +216,22 @@ int main(int argc, char **argv)
     print_ast(ast_root);
 
     codegen_t codegen;
-    codegen_init(&codegen, ast_root);
+    codegen_init(&codegen, &ctx, ast_root);
+
     char *tmp_file_name = alloca(strlen(args.outfile) + 4);
     strcpy(tmp_file_name, args.outfile);
     strcat(tmp_file_name, ".tmp");
+
     codegen_gen(&codegen, tmp_file_name);
+
+    for (size_t i = 0; i < ctx.errors.size; i++) {
+        error_t *err = sct_vector_get(&ctx.errors, i);
+        printf("error: %s:%llu:%llu %s\n", args.infile, err->line, err->chpos, error_text_tbl[err->type]);
+    }
+    if (ctx.errors.size) {
+        return 1;
+    }
+
     codegen_deinit(&codegen);
 
     parser_deinit(&parser);

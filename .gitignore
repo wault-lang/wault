@@ -1,5 +1,7 @@
 target/
 .dcr/
+bin/
+
 *.tmp
 *.ssa
 *.out

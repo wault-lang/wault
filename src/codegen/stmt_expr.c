@@ -1,5 +1,7 @@
 #include "internal.h"
 
+#define error(T, L, C) push_error(cg->ctx, T, L, C); return (expr_value_t){}
+
 #undef ensure
 #define ensure(x) do {  \
     if (unlikely(!(x))) return (expr_value_t){};  \
@@ -28,12 +30,16 @@ static inline expr_value_t _gen_bop(codegen_t *cg, ast_node_t *node, const char 
 expr_value_t gen_expr(codegen_t *cg, ast_node_t *node)
 {
     ensure(node);
-    if (node->type == AST_NODE_STMT_EXPR) {
+    if (node->kind == AST_NODE_STMT_EXPR) {
         node = node->stmt_expr.expr;
         ensure(node);
     }
+    if (node->kind == AST_NODE_EXPR) {
+        node = node->expr.expr;
+        ensure(node);
+    }
 
-    switch (node->type) {
+    switch (node->kind) {
         case AST_NODE_LIT_INT:
             return (expr_value_t){
                 .type = EXPR_VAL_LIT_INT,
@@ -53,6 +59,10 @@ expr_value_t gen_expr(codegen_t *cg, ast_node_t *node)
         case AST_NODE_OP_MUL: return GEN_BOP("mul"); break;
         case AST_NODE_OP_DIV: return GEN_BOP("div"); break;
 
-        default: return (expr_value_t){};
+        default:
+            printf("ERROR_UNEXPECTED_AST_NODE_ON_EXPR: %d\n", node->kind);
+            error(ERROR_UNEXPECTED_AST_NODE_ON_EXPR, node->line, node->chpos);
+            break;
     }
+    return (expr_value_t){};
 }

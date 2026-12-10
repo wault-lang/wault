@@ -2,6 +2,23 @@
 ## Part 0.1. Philosophy & Goals of Rivet
 
 ## Part 0.2. Grammar EBNF
+```ebnf
+ident      = -<keyword> ('a'..'z' | 'A'..'Z' | '_') { 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' }
+lit_int    = ('0'..'9')+
+lit_float  = <lit_int> '.' <lit_int>
+keyword    = 'if' | 'else' | 'while' | 'for'
+
+type_base  = 'i32' | 'u32' | 'i16' | 'u16' | 'i8' | 'u8' | 'f32' | 'f64' | 'void' | <ident>
+type       = <type_base> { '*' | '[' <lit_int> ']' | '[' ']' }
+
+expr       = <ident> | <lit_int> | <lit_float> | <lit_str> | fun_call | <uop> <expr> | <expr> <bop> <expr>
+fun_decl   = <type> <ident> '(' [ <type> <ident> { ',' <type> <ident> } ] ')'
+fun_call   = <ident> '(' [ <expr> { ',' <expr> } ] ')'
+
+stmt_expr     = <expr> ';'
+stmt_var_decl = <type> <ident> [ '=' <expr> ] ';'
+stmt_fun_call = <fun_call> ';'
+```
 
 ## Part 0.3. Errors classification
 

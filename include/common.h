@@ -33,6 +33,7 @@ typedef enum {
     ERROR_WRONG_FLOAT,
     ERROR_UNEXPECTED_TOKEN,
     ERROR_EXPECTED_SEMICOLON,
+    ERROR_UNEXPECTED_AST_NODE_ON_EXPR,
 } error_type_t;
 
 typedef struct {

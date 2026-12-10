@@ -4,10 +4,8 @@ SRC_DIR   := src
 BUILD_DIR := bin
 SCT_DIR   := ../simple-types
 
-# Рекурсивный поиск файлов средствами самого GNU Make (работает без bash/find)
 rwildcard = $(foreach d,$(wildcard $(1:=/*)),$(call rwildcard,$d,$2) $(filter $(subst *,%,$2),$d))
 
-# Настройки под текущую ОС (Windows / Unix)
 ifeq ($(OS),Windows_NT)
     SCT_LIB_NAME := libsct-win.a
     TARGET_EXT   := .exe
@@ -24,10 +22,10 @@ endif
 
 SCT_LIB   ?= $(SCT_DIR)/lib/$(SCT_LIB_NAME)
 
-# Флаги компиляции из dcr.toml + заголовки Simple-C-Types
-CFLAGS    := -std=c23 -Iinclude -I$(SCT_DIR)/include -Wall -Wextra -Wno-deprecated-declarations
+CFLAGS    := -std=c23 -Iinclude -I$(SCT_DIR)/include  \
+             -Werror -Wall -Wextra -Wno-deprecated-declarations  \
+             -fms-extensions
 
-# Режимы сборки (make или make MODE=debug)
 MODE      ?= release
 ifeq ($(MODE), debug)
     CFLAGS += -O0 -g

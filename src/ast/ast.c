@@ -6,9 +6,37 @@ ast_node_t *make_node_module(sct_arena_t *arena, sct_arena_list_t children)
     return memcpy(
         sct_arena_alloc(arena, sizeof(ast_node_t)),
         &(ast_node_t){
-            .type = AST_NODE_MODULE,
+            .kind = AST_NODE_MODULE,
             .module = (ast_node_module_t){
                 .children = children
+            }
+        },
+        sizeof(ast_node_t)
+    );
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_type(sct_arena_t *arena, ast_node_type_t t)
+{
+    return memcpy(
+        sct_arena_alloc(arena, sizeof(ast_node_t)),
+        &(ast_node_t){
+            .kind = AST_NODE_TYPE,
+            .type = t,
+        },
+        sizeof(ast_node_t)
+    );
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_expr(sct_arena_t *arena, ast_node_t *expr)
+{
+    return memcpy(
+        sct_arena_alloc(arena, sizeof(ast_node_t)),
+        &(ast_node_t){
+            .kind = AST_NODE_EXPR,
+            .expr = (ast_node_expr_t){
+                .expr = expr
             }
         },
         sizeof(ast_node_t)
@@ -21,7 +49,7 @@ ast_node_t *make_node_stmt_expr(sct_arena_t *arena, ast_node_t *expr)
     return memcpy(
         sct_arena_alloc(arena, sizeof(ast_node_t)),
         &(ast_node_t){
-            .type = AST_NODE_STMT_EXPR,
+            .kind = AST_NODE_STMT_EXPR,
             .stmt_expr = (ast_node_stmt_expr_t){
                 .expr = expr
             }
@@ -36,7 +64,7 @@ ast_node_t *make_node_lit_int(sct_arena_t *arena, ptrdiff_t val)
     return memcpy(
         sct_arena_alloc(arena, sizeof(ast_node_t)),
         &(ast_node_t){
-            .type = AST_NODE_LIT_INT,
+            .kind = AST_NODE_LIT_INT,
             .lit_int = (ast_node_lit_int_t){
                 .val = val
             }
@@ -51,7 +79,7 @@ ast_node_t *make_node_lit_float(sct_arena_t *arena, double val)
     return memcpy(
         sct_arena_alloc(arena, sizeof(ast_node_t)),
         &(ast_node_t){
-            .type = AST_NODE_LIT_FLOAT,
+            .kind = AST_NODE_LIT_FLOAT,
             .lit_float = (ast_node_lit_float_t){
                 .val = val
             }
@@ -64,7 +92,7 @@ ast_node_t *make_node_lit_float(sct_arena_t *arena, double val)
     return memcpy(  \
         sct_arena_alloc(arena, sizeof(ast_node_t)),  \
         &(ast_node_t){  \
-            .type = Tn,  \
+            .kind = Tn,  \
             .op_##Tp = (ast_node_op_##Tp##_t){  \
                 .left = left,  \
                 .right = right,  \

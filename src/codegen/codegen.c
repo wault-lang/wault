@@ -1,8 +1,9 @@
 #include <codegen/codegen.h>
 #include "internal.h"
 
-void codegen_init(codegen_t *cg, ast_node_t *ast_root)
+void codegen_init(codegen_t *cg, compiler_context_t *ctx, ast_node_t *ast_root)
 {
+    cg->ctx = ctx;
     cg->ast_root = ast_root;
     sct_arena_init(&cg->arena);
     sct_string_init(&cg->qbe_globals);
@@ -22,7 +23,7 @@ void codegen_deinit(codegen_t *cg)
 
 void codegen_gen(codegen_t *cg, const char *tmp_file)
 {
-    if (cg->ast_root->type == AST_NODE_MODULE) {
+    if (cg->ast_root->kind == AST_NODE_MODULE) {
         gen_module(cg, cg->ast_root);
     }
 
