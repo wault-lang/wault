@@ -62,6 +62,34 @@ static void print_indent(int indent)
     }
 }
 
+static void print_type(const ast_node_type_t *t)
+{
+    switch (t->kind) {
+        case TYPE_I32:  printf("i32");  break;
+        case TYPE_U32:  printf("u32");  break;
+        case TYPE_I16:  printf("i16");  break;
+        case TYPE_U16:  printf("u16");  break;
+        case TYPE_I8:   printf("i8");   break;
+        case TYPE_U8:   printf("u8");   break;
+        case TYPE_F32:  printf("f32");  break;
+        case TYPE_F64:  printf("f64");  break;
+        case TYPE_VOID: printf("void"); break;
+        case TYPE_PTR:
+            printf("ptr to ");
+            print_type(t->ptr.child);
+            break;
+        case TYPE_ARR:
+            printf("arr[%zu] of ", t->arr.size);
+            print_type(t->arr.elem_type);
+            break;
+        case TYPE_SLICE:
+            printf("slice of ");
+            print_type(t->arr.elem_type);
+            break;
+        default: break;
+    }
+}
+
 static void print_ast_recursive(const ast_node_t *node, int indent)
 {
     print_indent(indent);
@@ -96,6 +124,19 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
         case AST_NODE_STMT_EXPR:
             printf("STMT EXPR:\n");
             print_ast_recursive((ast_node_t*)node->stmt_expr.expr, indent + 1);
+            break;
+
+        case AST_NODE_STMT_VAR_DECL:
+            printf("STMT VAR DECL:\n");
+            print_indent(indent + 1);
+            printf("type: ");
+            print_type(&node->stmt_var_decl.type->type);
+            puts("");
+            print_indent(indent + 1);
+            printf("name: %s\n", node->stmt_var_decl.name);
+            print_indent(indent + 1);
+            printf("expr:\n");
+            print_ast_recursive((ast_node_t*)node->stmt_var_decl.expr, indent + 1);
             break;
 
         case AST_NODE_LIT_INT:

@@ -3,6 +3,9 @@
 
 ## Part 0.2. Grammar EBNF
 ```ebnf
+program = { <module> }
+module = { <stmt_var_decl> | <stmt_fun_decl> }
+
 ident      = -<keyword> ('a'..'z' | 'A'..'Z' | '_') { 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' }
 lit_int    = ('0'..'9')+
 lit_float  = <lit_int> '.' <lit_int>

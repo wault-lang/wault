@@ -21,7 +21,7 @@
 #endif
 
 #define ensure(V) do {  \
-    if (!(V)) return 0;  \
+    if (unlikely(!(V))) return 0;  \
 } while (0)
 
 typedef enum {
@@ -32,8 +32,10 @@ typedef enum {
     ERROR_WRONG_INT,
     ERROR_WRONG_FLOAT,
     ERROR_UNEXPECTED_TOKEN,
+    ERROR_EXPECTED_IDENT,
     ERROR_EXPECTED_SEMICOLON,
     ERROR_UNEXPECTED_AST_NODE_ON_EXPR,
+    ERROR_EXPECTED_EQ,
 } error_type_t;
 
 typedef struct {
