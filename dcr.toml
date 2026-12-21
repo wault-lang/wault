@@ -1,7 +1,7 @@
 [package]
 name = "wault"
 version = "0.1.0"
-dcr-version = "0.9.5"
+dcr-version = "0.9.9"
 type = "none"
 description = ""
 author = "Desvor"
@@ -16,4 +16,6 @@ cflags = ["-Iinclude", "-Wall", "-Wextra", "-Wno-deprecated-declarations", "-fms
 
 [dependencies]
 Simple-C-Types = { git = "https://github.com/desvor58/Simple-C-Types", branch = "main" }
-# Simple-C-Types = { path = "../simple-types" }
+
+[run]
+cmd = ".\\target\\{profile}\\wault.exe test.wt -o test"
