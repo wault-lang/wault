@@ -5,7 +5,7 @@ dependencies = ["Simple-C-Types"]
 
 [[package]]
 name = "Simple-C-Types"
-version = "aa29ac373e8a6e1ace243dce5825b7c75cb83968"
-source = "git+https://github.com/desvor58/Simple-C-Types?branch=main#aa29ac373e8a6e1ace243dce5825b7c75cb83968"
-checksum = "aa29ac373e8a6e1ace243dce5825b7c75cb83968"
+version = "5987bde000ec5917f2e9c232c4023271abf359e4"
+source = "git+https://github.com/desvor58/Simple-C-Types?branch=main#5987bde000ec5917f2e9c232c4023271abf359e4"
+checksum = "5987bde000ec5917f2e9c232c4023271abf359e4"
 

@@ -34,6 +34,16 @@ ast_node_t *stmt_var_decl(parser_t *parser)
     const char *name = sct_arena_strdup(&parser->arena, parser->cur_tok.val);
     ast_node_t *expr_node = nullptr;
 
+    symtbl_t **symtbl = sct_arena_list_get(&parser->symbols_tbls, 0);
+    sct_arena_hashmap_add(*symtbl, name, &(symbol_info_t){
+        .kind = SYMBOL_VAR,
+        .name = name,
+        .qbe_name = nullptr,
+        .var  = (symbol_var_t){
+            .type = type_node,
+        },
+    });
+
     parser_advance(parser);
     if (parser->cur_tok.kind == TOK_SEMICOLON) {
         parser_advance(parser);

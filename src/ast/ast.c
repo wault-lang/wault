@@ -1,17 +1,16 @@
 #include <ast/ast.h>
 
 [[nodiscard]] ATTRIBUTE_MALLOC
-ast_node_t *make_node_module(sct_arena_t *arena, sct_arena_list_t children)
+ast_node_t *make_node_module(sct_arena_t *arena, sct_arena_list_t children, symtbl_t *symtbl)
 {
-    ast_node_module_t m = {
-        .children = children,
-    };
-    sct_arena_hashmap_init(&m.symtbl, arena, sizeof(symbol_info_t));
     return memcpy(
         sct_arena_alloc(arena, sizeof(ast_node_t)),
         &(ast_node_t){
             .kind = AST_NODE_MODULE,
-            .module = m,
+            .module = (ast_node_module_t){
+                .children = children,
+                .symtbl = symtbl,
+            },
         },
         sizeof(ast_node_t)
     );
@@ -41,6 +40,21 @@ ast_node_t *make_node_lit_float(sct_arena_t *arena, double val)
             .kind = AST_NODE_LIT_FLOAT,
             .lit_float = (ast_node_lit_float_t){
                 .val = val
+            }
+        },
+        sizeof(ast_node_t)
+    );
+}
+
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_ident(sct_arena_t *arena, const char *name)
+{
+    return memcpy(
+        sct_arena_alloc(arena, sizeof(ast_node_t)),
+        &(ast_node_t){
+            .kind = AST_NODE_IDENT,
+            .ident = (ast_node_ident_t){
+                .name = name,
             }
         },
         sizeof(ast_node_t)

@@ -1,28 +1,32 @@
 #include <lexer.h>
 #include <ctype.h>
 
-char *tok_type_name[] = {
-    [TOK_NULL]     = "null",
-    [TOK_IDENT]    = "ident",
-    [TOK_INT]      = "int lit",
-    [TOK_FLOAT]    = "float lit",
-    [TOK_PLUS]     = "plus",
-    [TOK_MINUS]    = "minus",
-    [TOK_STAR]     = "star",
-    [TOK_SLASH]    = "slash",
-    [TOK_LPAREN]   = "lparen",
-    [TOK_RPAREN]   = "rparen",
-    [TOK_LBRACKET] = "lbracket",
-    [TOK_RBRACKET] = "rbracket",
-    [TOK_LBRACE]   = "lbrace",
-    [TOK_RBRACE]   = "rbrace",
+char *tok_kind_name[] = {
+    [TOK_NULL]      = "null",
+    [TOK_IDENT]     = "ident",
+    [TOK_INT]       = "int lit",
+    [TOK_FLOAT]     = "float lit",
+    [TOK_PLUS]      = "plus",
+    [TOK_MINUS]     = "minus",
+    [TOK_STAR]      = "star",
+    [TOK_SLASH]     = "slash",
+    [TOK_EQ]        = "eq",
+    [TOK_LPAREN]    = "lparen",
+    [TOK_RPAREN]    = "rparen",
+    [TOK_LBRACKET]  = "lbracket",
+    [TOK_RBRACKET]  = "rbracket",
+    [TOK_LBRACE]    = "lbrace",
+    [TOK_RBRACE]    = "rbrace",
+    [TOK_SEMICOLON] = "semicolon",
 };
 
 void lexer_init(lexer_t *lexer, compiler_context_t *ctx, const char *_text)
 {
-    lexer->ctx = ctx;
-    lexer->text = _text;
-    lexer->pos = 0;
+    lexer->ctx   = ctx;
+    lexer->text  = _text;
+    lexer->pos   = 0;
+    lexer->line  = 1;
+    lexer->chpos = 1;
 }
 
 void lexer_deinit(lexer_t *lexer)
@@ -30,24 +34,38 @@ void lexer_deinit(lexer_t *lexer)
     (void)lexer;
 }
 
-inline char peek(lexer_t *lexer)
+static inline char peek(lexer_t *lexer)
 {
     return lexer->text[lexer->pos];
 }
 
-inline char next(lexer_t *lexer)
+static inline char next(lexer_t *lexer)
 {
+    char current = lexer->text[lexer->pos];
+    if (!current) {
+        return '\0';
+    }
+
+    if (current == '\n') {
+        lexer->line++;
+        lexer->chpos = 1;
+    } else {
+        lexer->chpos++;
+    }
+
     return lexer->text[++lexer->pos];
 }
 
-#define error(T) push_error(lexer->ctx, T, lexer->line, lexer->chpos);
+#define error(T) push_error(lexer->ctx, T, lexer->line, lexer->chpos)
 
-void read_digit_to_buf(lexer_t *lexer, char *c, char buf[LEXER_MAX_SYMBOL_SIZE], size_t *i)
+static void read_digit_to_buf(lexer_t *lexer, char *c, char buf[LEXER_MAX_SYMBOL_SIZE], size_t *i)
 {
-    while (isdigit(*c) || *c == '_') {
-        if (*i > LEXER_MAX_SYMBOL_SIZE) {
+    while (isdigit((unsigned char)*c) || *c == '_') {
+        if (*i >= LEXER_MAX_SYMBOL_SIZE - 1) {
             error(ERROR_TOO_LONG_SYMBOL);
-            while (isdigit(*c) || *c == '_') *c = next(lexer);
+            while (isdigit((unsigned char)*c) || *c == '_') {
+                *c = next(lexer);
+            }
             break;
         }
         buf[(*i)++] = *c;
@@ -58,50 +76,63 @@ void read_digit_to_buf(lexer_t *lexer, char *c, char buf[LEXER_MAX_SYMBOL_SIZE],
 #define lex_single_char_tok(C, T) do { \
     if (c == C) { \
         next(lexer); \
-        return (token_t){ .kind = T }; \
+        return (token_t){ .kind = T, .val = { C, '\0' }, .line = start_line, .chpos = start_chpos }; \
     } \
 } while (0)
 
 token_t lexer_next_token(lexer_t *lexer)
 {
     char c = peek(lexer);
-    if (!c) {
-        return (token_t){ .kind = TOK_NULL };
-    }
-    token_t tok;
+    token_t tok = {0};
     char buf[LEXER_MAX_SYMBOL_SIZE];
+
     while (c) {
-        if (isalpha(c) || c == '_') {
+        size_t start_line  = lexer->line;
+        size_t start_chpos = lexer->chpos;
+
+        if (isalpha((unsigned char)c) || c == '_') {
             size_t i = 0;
-            while (isalnum(c) || c == '_') {
-                if (i > LEXER_MAX_SYMBOL_SIZE) {
+            while (isalnum((unsigned char)c) || c == '_') {
+                if (i >= LEXER_MAX_SYMBOL_SIZE - 1) {
                     error(ERROR_TOO_LONG_SYMBOL);
-                    while (isalnum(c) || c == '_') c = next(lexer);
+                    while (isalnum((unsigned char)c) || c == '_') {
+                        c = next(lexer);
+                    }
                     break;
                 }
                 buf[i++] = c;
                 c = next(lexer);
             }
-            buf[i] = 0;
-            tok.kind = TOK_IDENT;
+            buf[i] = '\0';
+            tok.kind  = TOK_IDENT;
+            tok.line  = start_line;
+            tok.chpos = start_chpos;
             snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", buf);
             return tok;
         }
-        if (isdigit(c)) {
+
+        if (isdigit((unsigned char)c)) {
             size_t i = 0;
             token_kind_t tok_kind = TOK_INT;
             read_digit_to_buf(lexer, &c, buf, &i);
+
             if (c == '.') {
-                buf[i++] = c;
+                if (i < LEXER_MAX_SYMBOL_SIZE - 1) {
+                    buf[i++] = c;
+                }
                 c = next(lexer);
                 read_digit_to_buf(lexer, &c, buf, &i);
                 tok_kind = TOK_FLOAT;
             }
-            buf[i] = 0;
-            tok.kind = tok_kind;
+
+            buf[i] = '\0';
+            tok.kind  = tok_kind;
+            tok.line  = start_line;
+            tok.chpos = start_chpos;
             snprintf(tok.val, LEXER_MAX_SYMBOL_SIZE, "%s", buf);
             return tok;
         }
+
         lex_single_char_tok('+', TOK_PLUS);
         lex_single_char_tok('-', TOK_MINUS);
         lex_single_char_tok('*', TOK_STAR);
@@ -114,7 +145,13 @@ token_t lexer_next_token(lexer_t *lexer)
         lex_single_char_tok('{', TOK_LBRACE);
         lex_single_char_tok('}', TOK_RBRACE);
         lex_single_char_tok(';', TOK_SEMICOLON);
+
         c = next(lexer);
     }
-    return (token_t){};
+
+    return (token_t){
+        .kind  = TOK_NULL,
+        .line  = lexer->line,
+        .chpos = lexer->chpos
+    };
 }

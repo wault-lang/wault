@@ -147,6 +147,10 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
             printf("LIT_FLOAT: %g\n", node->lit_float.val);
             break;
 
+        case AST_NODE_IDENT:
+            printf("IDENT: %s\n", node->ident.name);
+            break;
+
         case AST_NODE_OP_ADD:
             printf("OP_ADD:\n");
             print_indent(indent);
@@ -208,12 +212,17 @@ const char *error_text_tbl[] = {
     [ERROR_UNEXPECTED_TOKEN]             = "Unexpected token",
     [ERROR_EXPECTED_SEMICOLON]           = "Expected semicolon ';'",
     [ERROR_UNEXPECTED_AST_NODE_ON_EXPR]  = "Unexpected ast node in expr",
+    [ERROR_CORRUPTED_TYPE_NODE]          = "Corrupted type node",
+    [ERROR_UNDECLARED_SYMBOL]            = "Undeclared symbol"
 };
 
 int main(int argc, char **argv)
 {
     args_t args;
     args_parse(&args, argc, argv);
+
+    args.infile = "test.wt";
+    args.outfile = "test";
 
     if (!args.infile) {
         puts("Error: Expected input file name");
@@ -245,6 +254,8 @@ int main(int argc, char **argv)
     parser_init(&parser, &ctx, &lexer);
 
     ast_node_t *ast_root = parser_parse(&parser);
+    
+    lexer_deinit(&lexer);
 
     for (size_t i = 0; i < ctx.errors.size; i++) {
         error_t *err = sct_vector_get(&ctx.errors, i);
@@ -259,7 +270,7 @@ int main(int argc, char **argv)
     codegen_t codegen;
     codegen_init(&codegen, &ctx, ast_root);
 
-    char *tmp_file_name = alloca(strlen(args.outfile) + 4);
+    char *tmp_file_name = alloca(strlen(args.outfile) + 5);
     strcpy(tmp_file_name, args.outfile);
     strcat(tmp_file_name, ".tmp");
 
@@ -276,6 +287,5 @@ int main(int argc, char **argv)
     codegen_deinit(&codegen);
 
     parser_deinit(&parser);
-    lexer_deinit(&lexer);
     compiler_context_deinit(&ctx);
 }

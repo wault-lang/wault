@@ -54,6 +54,17 @@ expr_value_t gen_expr(codegen_t *cg, ast_node_t *node)
             };
             break;
 
+        case AST_NODE_IDENT: {
+            symbol_info_t *symbol = codegen_find_symbol(cg, node->ident.name);
+            if (!symbol) {
+                error(ERROR_UNDECLARED_SYMBOL, node->line, node->chpos);
+            }
+            return (expr_value_t){
+                .type = EXPR_VAL_LOC,
+                .loc_name = symbol->qbe_name,
+            };
+        } break;
+
         case AST_NODE_OP_ADD: return GEN_BOP("add"); break;
         case AST_NODE_OP_SUB: return GEN_BOP("sub"); break;
         case AST_NODE_OP_MUL: return GEN_BOP("mul"); break;

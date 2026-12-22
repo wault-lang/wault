@@ -1,0 +1,48 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "wault (make debug)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}\\bin\\wault.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb.exe",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "make: build (debug)"
+    },
+    {
+      "name": "wault (debug)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "D:\\Users\\Sailor\\Documents\\pack\\dev\\rivet\\target\\debug\\wault.exe",
+      "args": [],
+      "stopOnEntry": false,
+      "cwd": "D:\\Users\\Sailor\\Documents\\pack\\dev\\rivet",
+      "terminal": "integrated",
+      "preLaunchTask": "dcr: build (debug)"
+    },
+    {
+      "name": "wault (release)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "D:\\Users\\Sailor\\Documents\\pack\\dev\\rivet\\target\\release\\wault.exe",
+      "args": [],
+      "stopOnEntry": false,
+      "cwd": "D:\\Users\\Sailor\\Documents\\pack\\dev\\rivet",
+      "terminal": "integrated",
+      "preLaunchTask": "dcr: build (release)"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ void codegen_init(codegen_t *cg, compiler_context_t *ctx, ast_node_t *ast_root)
     sct_string_reserve(&cg->qbe_code, 64 * 1024);
     cg->glob_id = 0;
     cg->tmp_id = 0;
+    sct_arena_list_init(&cg->symbols_tbls, &cg->arena, sizeof(symbol_info_t*));
 }
 
 void codegen_deinit(codegen_t *cg)
@@ -24,6 +25,7 @@ void codegen_deinit(codegen_t *cg)
 void codegen_gen(codegen_t *cg, const char *tmp_file)
 {
     if (cg->ast_root->kind == AST_NODE_MODULE) {
+        sct_arena_list_push(&cg->symbols_tbls, &cg->ast_root->module.symtbl);
         gen_module(cg, cg->ast_root);
     }
 

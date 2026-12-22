@@ -1,4 +1,5 @@
 #include "internal.h"
+#include <errno.h>
 
 ast_node_t *stmt_expr(parser_t *parser)
 {
@@ -68,7 +69,6 @@ ast_node_t *factor(parser_t *parser)
         parser_advance(parser);
         return expr_node;
     }
-
     if (tok.kind == TOK_INT) {
         char *endptr;
         errno = 0;
@@ -79,7 +79,6 @@ ast_node_t *factor(parser_t *parser)
         parser_advance(parser);
         return make_node_lit_int(&parser->arena, val);
     }
-
     if (tok.kind == TOK_FLOAT) {
         char *endptr;
         errno = 0;
@@ -90,6 +89,16 @@ ast_node_t *factor(parser_t *parser)
         parser_advance(parser);
         return make_node_lit_float(&parser->arena, val);
     }
+    if (tok.kind == TOK_IDENT) {
+        const char *name = sct_arena_strdup(&parser->arena, tok.val);
+        symbol_info_t *ident_info = parser_find_symbol(parser, name);
+        if (!ident_info) {
+            error(ERROR_UNDECLARED_SYMBOL, tok.line, tok.chpos);
+        }
+        parser_advance(parser);
+        return make_node_ident(&parser->arena, name);
+    }
+    
     printf("%d\n", tok.kind);
     puts(tok.val);
     error(ERROR_UNEXPECTED_TOKEN, tok.line, tok.chpos);

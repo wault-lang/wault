@@ -22,8 +22,8 @@ endif
 
 SCT_LIB   ?= $(SCT_DIR)/lib/$(SCT_LIB_NAME)
 
-CFLAGS    := -std=c23 -Iinclude -I$(SCT_DIR)/include  \
-             -Werror -Wall -Wextra -Wno-deprecated-declarations  \
+CFLAGS    := -std=c23 -Iinclude -I$(SCT_DIR)/include \
+             -Werror -Wall -Wextra -Wno-deprecated-declarations \
              -fms-extensions
 
 MODE      ?= release
@@ -32,6 +32,7 @@ ifeq ($(MODE), debug)
 else
     CFLAGS += -O2
 endif
+
 
 SRCS      := $(call rwildcard,$(SRC_DIR),*.c)
 OBJS      := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRCS))
@@ -42,13 +43,13 @@ DEPS      := $(OBJS:.o=.d)
 all: $(TARGET)$(TARGET_EXT)
 
 sct:
-	$(MAKE) -C $(SCT_DIR) MODE=$(MODE)
+	$(MAKE) -C $(SCT_DIR) CC="$(CC)" MODE=$(MODE)
+
+$(SCT_LIB):
+	$(MAKE) -C $(SCT_DIR) CC="$(CC)" MODE=$(MODE)
 
 $(TARGET)$(TARGET_EXT): $(OBJS) $(SCT_LIB)
 	$(CC) $(CFLAGS) $(OBJS) $(SCT_LIB) -o $@
-
-$(SCT_LIB):
-	$(MAKE) -C $(SCT_DIR) MODE=$(MODE)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@$(call MKDIR_P,$(dir $@))
