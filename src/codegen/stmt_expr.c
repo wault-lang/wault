@@ -22,7 +22,7 @@ static inline expr_value_t _gen_bop(codegen_t *cg, ast_node_t *node, const char 
     sct_string_cat(&cg->qbe_code, fmt, cg->tmp_id, l_str, r_str);
 
     return (expr_value_t){
-        .type = EXPR_VAL_TEMP,
+        .kind = EXPR_VAL_TEMP,
         .temp_id = cg->tmp_id++,
     };
 }
@@ -42,14 +42,14 @@ expr_value_t gen_expr(codegen_t *cg, ast_node_t *node)
     switch (node->kind) {
         case AST_NODE_LIT_INT:
             return (expr_value_t){
-                .type = EXPR_VAL_LIT_INT,
+                .kind = EXPR_VAL_LIT_INT,
                 .lit_int = node->lit_int.val,
             };
             break;
 
         case AST_NODE_LIT_FLOAT:
             return (expr_value_t){
-                .type = EXPR_VAL_LIT_FLOAT,
+                .kind = EXPR_VAL_LIT_FLOAT,
                 .lit_float = node->lit_float.val,
             };
             break;
@@ -60,7 +60,7 @@ expr_value_t gen_expr(codegen_t *cg, ast_node_t *node)
                 error(ERROR_UNDECLARED_SYMBOL, node->line, node->chpos);
             }
             return (expr_value_t){
-                .type = EXPR_VAL_LOC,
+                .kind = EXPR_VAL_LOC,
                 .loc_name = symbol->qbe_name,
             };
         } break;

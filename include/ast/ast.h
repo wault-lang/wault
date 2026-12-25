@@ -25,6 +25,7 @@ typedef enum {
 
     AST_NODE_EXPR,
 
+    AST_NODE_STMT_BLOCK,
     AST_NODE_STMT_EXPR,
     AST_NODE_STMT_VAR_DECL,
 } ast_node_kind_t;
@@ -153,6 +154,13 @@ typedef struct {
 ast_node_t *make_node_expr(sct_arena_t *arena, ast_node_t *expr);
 
 typedef struct {
+    symtbl_t                       *symtbl;
+    sct_arena_list_t/* ast_node* */ children;
+} ast_node_stmt_block_t;
+[[nodiscard]] ATTRIBUTE_MALLOC
+ast_node_t *make_node_stmt_block(sct_arena_t *arena, symtbl_t *symtbl, sct_arena_list_t children);
+
+typedef struct {
     ast_node_t *expr;
 } ast_node_stmt_expr_t;
 [[nodiscard]] ATTRIBUTE_MALLOC
@@ -185,6 +193,7 @@ typedef struct _ast_node {
 
         ast_node_expr_t          expr;
 
+        ast_node_stmt_block_t    stmt_block;
         ast_node_stmt_expr_t     stmt_expr;
         ast_node_stmt_var_decl_t stmt_var_decl;
     };

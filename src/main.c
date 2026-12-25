@@ -58,13 +58,16 @@ void args_parse(args_t *args, int argc, char **argv)
 static void print_indent(int indent)
 {
     for (int i = 0; i < indent; ++i) {
-        printf("  ");
+        printf(". ");
     }
 }
 
 static void print_type(const ast_node_type_t *t)
 {
     switch (t->kind) {
+        case TYPE_NULL: printf("null"); break;
+        case TYPE_I64:  printf("i64");  break;
+        case TYPE_U64:  printf("u64");  break;
         case TYPE_I32:  printf("i32");  break;
         case TYPE_U32:  printf("u32");  break;
         case TYPE_I16:  printf("i16");  break;
@@ -74,6 +77,9 @@ static void print_type(const ast_node_type_t *t)
         case TYPE_F32:  printf("f32");  break;
         case TYPE_F64:  printf("f64");  break;
         case TYPE_VOID: printf("void"); break;
+        case TYPE_NAMED:
+            puts(t->named.name);
+            break;
         case TYPE_PTR:
             printf("ptr to ");
             print_type(t->ptr.child);
@@ -86,7 +92,6 @@ static void print_type(const ast_node_type_t *t)
             printf("slice of ");
             print_type(t->arr.elem_type);
             break;
-        default: break;
     }
 }
 
@@ -104,7 +109,7 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
             printf("NULL\n");
             break;
 
-        case AST_NODE_MODULE:
+        case AST_NODE_MODULE: {
             printf("MODULE (%zu):\n", node->module.children.size);
             size_t i = 0;
             sct_arena_foreach(&node->module.children) {
@@ -114,12 +119,24 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
                 print_ast_recursive(child, indent + 1);
                 i++;
             }
-            break;
+        } break;
 
         case AST_NODE_EXPR:
             printf("EXPR:\n");
             print_ast_recursive(node->expr.expr, indent + 1);
             break;
+
+        case AST_NODE_STMT_BLOCK: {
+            printf("STMT BLOCK (%zu):\n", node->stmt_block.children.size);
+            size_t i = 0;
+            sct_arena_foreach(&node->stmt_block.children) {
+                ast_node_t *child = sct_arena_get_val(cur_pair, ast_node_t*);
+                print_indent(indent);
+                printf(" %llu:\n", i);
+                print_ast_recursive(child, indent + 1);
+                i++;
+            }
+        } break;
 
         case AST_NODE_STMT_EXPR:
             printf("STMT EXPR:\n");
@@ -191,8 +208,7 @@ static void print_ast_recursive(const ast_node_t *node, int indent)
             print_ast_recursive(node->op_div.right, indent + 1);
             break;
 
-        default:
-            printf("UNKNOWN_NODE (%d)\n", node->kind);
+        case AST_NODE_TYPE:
             break;
     }
 }
@@ -203,17 +219,19 @@ void print_ast(const ast_node_t *node)
 }
 
 const char *error_text_tbl[] = {
-    [ERROR_WRONG_CHAR]                   = "Invalid character",
-    [ERROR_TOO_LONG_SYMBOL]              = "Symbol or identifier is too long",
-    [ERROR_UNEXPECTED_END_OF_EXPRESSION] = "Unexpected end of expression",
-    [ERROR_EXPECTED_RPARENT]             = "Expected closing parenthesis ')'",
-    [ERROR_WRONG_INT]                    = "Invalid integer literal",
-    [ERROR_WRONG_FLOAT]                  = "Invalid floating-point literal",
-    [ERROR_UNEXPECTED_TOKEN]             = "Unexpected token",
-    [ERROR_EXPECTED_SEMICOLON]           = "Expected semicolon ';'",
-    [ERROR_UNEXPECTED_AST_NODE_ON_EXPR]  = "Unexpected ast node in expr",
-    [ERROR_CORRUPTED_TYPE_NODE]          = "Corrupted type node",
-    [ERROR_UNDECLARED_SYMBOL]            = "Undeclared symbol"
+    [ERROR_WRONG_CHAR]                    = "Invalid character",
+    [ERROR_TOO_LONG_SYMBOL]               = "Symbol or identifier is too long",
+    [ERROR_UNEXPECTED_END_OF_EXPRESSION]  = "Unexpected end of expression",
+    [ERROR_EXPECTED_RPARENT]              = "Expected closing parenthesis ')'",
+    [ERROR_WRONG_INT]                     = "Invalid integer literal",
+    [ERROR_WRONG_FLOAT]                   = "Invalid floating-point literal",
+    [ERROR_UNEXPECTED_TOKEN]              = "Unexpected token",
+    [ERROR_EXPECTED_SEMICOLON]            = "Expected semicolon ';'",
+    [ERROR_UNEXPECTED_AST_NODE_ON_EXPR]   = "Unexpected ast node in expr",
+    [ERROR_UNEXPECTED_AST_NODE_ON_MODULE] = "Unexpected ast node in module",
+    [ERROR_UNEXPECTED_AST_NODE_ON_BLOCK]  = "Unexpected ast node in block",
+    [ERROR_CORRUPTED_TYPE_NODE]           = "Corrupted type node",
+    [ERROR_UNDECLARED_SYMBOL]             = "Undeclared symbol",
 };
 
 int main(int argc, char **argv)

@@ -4,6 +4,7 @@
 
 void gen_module(codegen_t *cg, ast_node_t *node)
 {
+    sct_arena_list_push(&cg->symbols_tbls, &node->module.symtbl);
     sct_arena_foreach(&node->module.children) {
         ast_node_t *child = sct_arena_get_val(cur_pair, ast_node_t*);
         switch (child->kind) {
@@ -15,7 +16,12 @@ void gen_module(codegen_t *cg, ast_node_t *node)
                 gen_var_decl(cg, child);
                 break;
 
+            case AST_NODE_STMT_BLOCK:
+                gen_block(cg, child);
+                break;
+
             default:
+                puts("fdsdsg");
                 error(ERROR_UNEXPECTED_AST_NODE_ON_MODULE, child->line, child->chpos);
         }
         sct_string_push(&cg->qbe_code, '\n');

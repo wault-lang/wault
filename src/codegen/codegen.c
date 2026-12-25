@@ -25,7 +25,6 @@ void codegen_deinit(codegen_t *cg)
 void codegen_gen(codegen_t *cg, const char *tmp_file)
 {
     if (cg->ast_root->kind == AST_NODE_MODULE) {
-        sct_arena_list_push(&cg->symbols_tbls, &cg->ast_root->module.symtbl);
         gen_module(cg, cg->ast_root);
     }
 

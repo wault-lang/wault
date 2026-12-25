@@ -2,9 +2,9 @@
 
 void format_val(expr_value_t val, char *buf, size_t size)
 {
-    switch (val.type) {
+    switch (val.kind) {
         case EXPR_VAL_NULL:
-            snprintf(buf, size, "val_is_has_null_type");
+            snprintf(buf, size, "val_is_has_null_kind");
             break;
         case EXPR_VAL_TEMP:
             snprintf(buf, size, "%%t%llu", val.temp_id);
@@ -51,20 +51,24 @@ const char *get_qbe_type(ast_node_t *type_node)
         case TYPE_NAMED:
             return type_node->type.named.name;
 
-        default:
-            return nullptr;
+        default: break;
     }
+    return nullptr;
 }
 
 symbol_info_t *codegen_find_symbol(codegen_t *cg, const char *name)
 {
-    symtbl_t **symtbl = sct_arena_list_get(&cg->symbols_tbls, 0);
+    sct_arena_list_iter_t st_it;
+    sct_arena_list_iter_init(&st_it, &cg->symbols_tbls);
+    while (sct_arena_list_iter_next(&st_it)) {
+        symtbl_t **symtbl = sct_arena_list_iter_value(&st_it);
 
-    sct_arena_hashmap_iter_t it;
-    sct_arena_hashmap_iter_init(&it, *symtbl);
-    while (sct_arena_hashmap_iter_next(&it)) {
-        if (!strcmp(name, sct_arena_hashmap_iter_key(&it))) {
-            return sct_arena_hashmap_iter_value(&it);
+        sct_arena_hashmap_iter_t it;
+        sct_arena_hashmap_iter_init(&it, *symtbl);
+        while (sct_arena_hashmap_iter_next(&it)) {
+            if (!strcmp(name, sct_arena_hashmap_iter_key(&it))) {
+                return sct_arena_hashmap_iter_value(&it);
+            }
         }
     }
     return nullptr;

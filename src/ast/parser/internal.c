@@ -26,13 +26,17 @@ ast_type_kind_t get_base_type_from_tok(token_t *token)
 
 symbol_info_t *parser_find_symbol(parser_t *parser, const char *name)
 {
-    symtbl_t **symtbl = sct_arena_list_get(&parser->symbols_tbls, 0);
+    sct_arena_list_iter_t st_it;
+    sct_arena_list_iter_init(&st_it, &parser->symbols_tbls);
+    while (sct_arena_list_iter_next(&st_it)) {
+        symtbl_t **symtbl = sct_arena_list_iter_value(&st_it);
 
-    sct_arena_hashmap_iter_t it;
-    sct_arena_hashmap_iter_init(&it, *symtbl);
-    while (sct_arena_hashmap_iter_next(&it)) {
-        if (!strcmp(name, sct_arena_hashmap_iter_key(&it))) {
-            return sct_arena_hashmap_iter_value(&it);
+        sct_arena_hashmap_iter_t it;
+        sct_arena_hashmap_iter_init(&it, *symtbl);
+        while (sct_arena_hashmap_iter_next(&it)) {
+            if (!strcmp(name, sct_arena_hashmap_iter_key(&it))) {
+                return sct_arena_hashmap_iter_value(&it);
+            }
         }
     }
     return nullptr;

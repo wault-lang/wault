@@ -7,10 +7,10 @@ typedef enum {
     EXPR_VAL_LIT_INT,
     EXPR_VAL_LIT_FLOAT,
     EXPR_VAL_GLOB,
-} expr_value_type_t;
+} expr_value_kind_t;
 
 typedef struct {
-    expr_value_type_t type;
+    expr_value_kind_t kind;
     union {
         size_t      temp_id;
         const char *loc_name;
@@ -25,6 +25,8 @@ void format_val(expr_value_t val, char *buf, size_t size);
 const char *get_qbe_type(ast_node_t *type_node);
 
 void gen_module(codegen_t *cg, ast_node_t *node);
+
+void gen_block(codegen_t *cg, ast_node_t *node);
 
 expr_value_t gen_expr(codegen_t *cg, ast_node_t *node);
 

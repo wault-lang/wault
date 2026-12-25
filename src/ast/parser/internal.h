@@ -18,6 +18,8 @@ ast_node_t *expr(parser_t *parser);
 ast_node_t *term(parser_t *parser);
 ast_node_t *factor(parser_t *parser);
 
+ast_node_t *stmt_block(parser_t *parser);
+
 ast_node_t *stmt_expr(parser_t *parser);
 
 ast_node_t *stmt_var_decl(parser_t *parser);

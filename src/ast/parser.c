@@ -31,6 +31,10 @@ ast_node_t *parser_parse(parser_t *parser)
          && get_base_type_from_tok(&parser->cur_tok)) {
             puts("its var decl");
             res_node = stmt_var_decl(parser);
+        } else
+        if (parser->cur_tok.kind == TOK_LBRACE) {
+            puts("its block");
+            res_node = stmt_block(parser);
         } else {
             puts("its expr");
             res_node = stmt_expr(parser);

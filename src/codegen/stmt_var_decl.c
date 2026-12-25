@@ -23,6 +23,7 @@ void gen_var_decl(codegen_t *cg, ast_node_t *node)
     symbol_info_t *symbol = codegen_find_symbol(cg, node->stmt_var_decl.name);
     if (!symbol) {
         puts("gen_var_decl symbol not fined. what the fuck?");
+        puts(node->stmt_var_decl.name);
         exit(1);
     }
     symbol->qbe_name = qbe_name;
@@ -31,5 +32,10 @@ void gen_var_decl(codegen_t *cg, ast_node_t *node)
     char expr_buf[CODEGEN_MAX_SYMBOL_SIZE];
     format_val(expr_val, expr_buf, CODEGEN_MAX_SYMBOL_SIZE);
 
-    sct_string_cat(&cg->qbe_code, "\t%%%s =%s %s;\n", qbe_name, qbe_type, expr_buf);
+    const char *copy_str = "";
+    if (expr_val.kind == EXPR_VAL_LOC || expr_val.kind == EXPR_VAL_TEMP) {
+        copy_str = "copy ";
+    }
+
+    sct_string_cat(&cg->qbe_code, "\t%%%s =%s %s%s\n", qbe_name, qbe_type, copy_str, expr_buf);
 }
